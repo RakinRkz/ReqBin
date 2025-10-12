@@ -22,12 +22,19 @@ export function RequestList({
 }) {
   const router = useRouter();
 
+  console.log(`[RequestList] Client component rendered with ${requests.length} initial requests.`);
+
   useEffect(() => {
+    console.log('[RequestList] Setting up interval to refresh every 5 seconds.');
     const interval = setInterval(() => {
+      console.log('[RequestList] Refreshing router...');
       router.refresh();
     }, 5000); // Poll every 5 seconds
 
-    return () => clearInterval(interval);
+    return () => {
+      console.log('[RequestList] Clearing interval.');
+      clearInterval(interval);
+    }
   }, [router]);
 
   return (

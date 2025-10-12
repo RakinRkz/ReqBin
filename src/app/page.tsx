@@ -11,6 +11,7 @@ import { TestRequestButton } from '@/components/test-request-button';
 
 export default function HomePage() {
   const requests = getAllRequests();
+  console.log(`[HomePage] Server component rendered. Found ${requests.length} requests.`);
   const endpoint = '/api/ingest';
   const exampleUrl = `https://<your-app-url>${endpoint}`;
 
