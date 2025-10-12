@@ -7,6 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { TestRequestButton } from '@/components/test-request-button';
 
 export default function HomePage() {
   const requests = getAllRequests();
@@ -29,7 +30,8 @@ export default function HomePage() {
           <CardHeader>
             <CardTitle>Your Endpoint</CardTitle>
             <CardDescription>
-              Send a POST request with a JSON body to this endpoint.
+              Send a POST request with a JSON body to this endpoint, or use the
+              button below to send a sample.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -45,6 +47,7 @@ export default function HomePage() {
                 <code>{`curl -X POST -H "Content-Type: application/json" -d '{"hello": "world"}' ${exampleUrl}`}</code>
               </pre>
             </div>
+            <TestRequestButton />
           </CardContent>
         </Card>
 
