@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { formatDistanceToNow } from 'date-fns';
@@ -14,19 +14,13 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 
 export function RequestList({
-  initialRequests,
+  initialRequests: requests,
 }: {
   initialRequests: IngestedRequest[];
 }) {
-  const [requests, setRequests] = useState(initialRequests);
   const router = useRouter();
-
-  useEffect(() => {
-    setRequests(initialRequests);
-  }, [initialRequests]);
 
   useEffect(() => {
     const interval = setInterval(() => {
