@@ -22,7 +22,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { JsonViewer } from '@/components/json-viewer';
 import { Button } from '@/components/ui/button';
 
-export default function RequestPage({ params }: { params: { id: string } }) {
+export default async function RequestPage({ params }: { params: { id: string } }) {
   const request = getRequest(params.id);
 
   if (!request) {
