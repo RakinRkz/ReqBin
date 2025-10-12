@@ -2,7 +2,19 @@ import { randomUUID } from 'crypto';
 import type { IngestedRequest } from './types';
 
 // This is a simple in-memory store. Data will be lost on server restart.
-const requests = new Map<string, IngestedRequest>();
+
+// To prevent the in-memory store from being cleared during development hot-reloads,
+// we store it on the global object, which is stable.
+const globalForStore = global as unknown as {
+  requests: Map<string, IngestedRequest> | undefined;
+  cleanupInterval: NodeJS.Timeout | undefined;
+};
+
+const requests =
+  globalForStore.requests ?? new Map<string, IngestedRequest>();
+if (process.env.NODE_ENV !== 'production') globalForStore.requests = requests;
+
+
 const EXPIRATION_MS = 10 * 60 * 1000; // 10 minutes
 
 export function addRequest(
@@ -47,6 +59,8 @@ function clearOldRequests() {
   }
 }
 
-// Periodically clean up old requests every minute
-console.log('[Store] Initializing request store and cleanup interval.');
-setInterval(clearOldRequests, 60 * 1000);
+// Ensure the cleanup interval is only set up once.
+if (!globalForStore.cleanupInterval) {
+  console.log('[Store] Initializing request store and cleanup interval.');
+  globalForStore.cleanupInterval = setInterval(clearOldRequests, 60 * 1000);
+}
