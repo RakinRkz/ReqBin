@@ -13,7 +13,8 @@ export async function POST(req: NextRequest) {
   try {
     body = await req.json();
   } catch (error) {
-    return new NextResponse('Bad Request: Invalid JSON', { status: 400 });
+    // If body is empty or not valid JSON, we'll store an empty object.
+    body = {};
   }
   
   const headers: Record<string, string> = {};
