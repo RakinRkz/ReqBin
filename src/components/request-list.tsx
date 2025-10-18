@@ -1,7 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { formatDistanceToNow } from 'date-fns';
 import { ArrowRight, Clock, Inbox } from 'lucide-react';
@@ -15,27 +14,25 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 
-export function RequestList({
-  initialRequests: requests,
-}: {
-  initialRequests: IngestedRequest[];
-}) {
-  const router = useRouter();
-
-  console.log(`[RequestList] Client component rendered with ${requests.length} initial requests.`);
+export function RequestList() {
+  const [requests, setRequests] = useState<IngestedRequest[]>([]);
 
   useEffect(() => {
-    console.log('[RequestList] Setting up interval to refresh every 5 seconds.');
-    const interval = setInterval(() => {
-      console.log('[RequestList] Refreshing router...');
-      router.refresh();
-    }, 5000); // Poll every 5 seconds
-
-    return () => {
-      console.log('[RequestList] Clearing interval.');
-      clearInterval(interval);
+    async function fetchRequests() {
+      try {
+        const res = await fetch('/api/requests');
+        if (res.ok) {
+          const data = await res.json();
+          setRequests(data);
+        }
+      } catch (err) {
+        console.error('Failed to fetch requests:', err);
+      }
     }
-  }, [router]);
+    fetchRequests();
+    const interval = setInterval(fetchRequests, 5000);
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <Card>
