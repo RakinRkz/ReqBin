@@ -1,8 +1,11 @@
+'use client';
+
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import { format } from 'date-fns';
-import { ArrowLeft, Clock, Fingerprint } from 'lucide-react';
-import { getRequest } from '@/lib/store';
+import { ArrowLeft, Clock, Fingerprint, Loader2 } from 'lucide-react';
+import type { IngestedRequest } from '@/lib/types';
 import {
   Card,
   CardContent,
@@ -22,11 +25,61 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { JsonViewer } from '@/components/json-viewer';
 import { Button } from '@/components/ui/button';
 
-export default async function RequestPage({ params }: { params: { id: string } }) {
-  const request = getRequest(params.id);
+export default function RequestPage() {
+  const params = useParams();
+  const id = params.id as string;
+  const [request, setRequest] = useState<IngestedRequest | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
-  if (!request) {
-    notFound();
+  useEffect(() => {
+    async function fetchRequest() {
+      try {
+        const res = await fetch(`/api/requests/${id}`);
+        if (res.ok) {
+          const data = await res.json();
+          setRequest(data);
+        } else {
+          setError(true);
+        }
+      } catch (err) {
+        console.error('Failed to fetch request:', err);
+        setError(true);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchRequest();
+  }, [id]);
+
+  if (loading) {
+    return (
+      <div className="container relative py-6 md:py-10">
+        <div className="mx-auto flex w-full max-w-4xl flex-col items-center justify-center gap-4 py-20">
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+          <p className="text-muted-foreground">Loading request...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !request) {
+    return (
+      <div className="container relative py-6 md:py-10">
+        <div className="mx-auto flex w-full max-w-4xl flex-col items-center justify-center gap-4 py-20">
+          <h1 className="text-2xl font-bold">Request Not Found</h1>
+          <p className="text-muted-foreground">
+            This request may have expired or does not exist.
+          </p>
+          <Button asChild>
+            <Link href="/">
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Back to all requests
+            </Link>
+          </Button>
+        </div>
+      </div>
+    );
   }
 
   const formattedTimestamp = format(
